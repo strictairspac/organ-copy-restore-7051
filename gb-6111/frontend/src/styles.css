@@ -115,3 +115,16 @@ td a[aria-current=true] { font-weight: 750; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 双副本片段续办 */
+.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.action-row .feedback { flex-basis: 100%; }
+.recovery-controls { gap: .9rem; }
+.delivery-form { display: grid; gap: .65rem; }
+.delivery-form textarea { width: 100%; min-height: 9rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; }
+.progress-line { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.progress-line progress { min-width: min(18rem, 100%); height: 1.1rem; }
+.gap-list { margin: 0; padding-left: 1.2rem; color: #9a3412; display: grid; gap: .25rem; }
+.state-incomplete, .state-failed { color: #b45309; }
+.state-complete, .state-ready, .state-restored { color: var(--accent); }
+.recovery-detail > .panel:first-child .action-row { color: var(--muted); font-size: .9rem; }

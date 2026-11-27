@@ -35,4 +35,24 @@ FIXTURES = [
             "simulate_damage": "readings",
         },
     },
+    {
+        "code": "ORG-COPIES-2411",
+        "title": "库房/馆里双副本互补复原",
+        "description": "两份同版副本在不同片段受损；片段乱序送达，按封存凭据验封并记录每片来源。",
+        "payload": {
+            **BASE_RECORDS,
+            "requested": ["W-1131", "W-1138"],
+            "dual_copy_recovery": {"chunk_size": 48},
+        },
+    },
+    {
+        "code": "ORG-COPIES-2411-GAP",
+        "title": "双副本缺片与断点续验",
+        "description": "先指出缺口并留存已验片段；补齐缺口后无需重送已验片段，再一并复原三类表。",
+        "payload": {
+            **BASE_RECORDS,
+            "requested": ["W-1131", "W-1138"],
+            "dual_copy_recovery": {"chunk_size": 48, "withhold": [["readings", 0]]},
+        },
+    },
 ]

@@ -1,8 +1,9 @@
 from sqlalchemy import text
 
 from .archive import apply_archive, damage_segment, export_selection, reexport
+from .custody import is_recovery_payload, run_recovery
 from .fixtures import FIXTURES
-from .relations import RELATIONS, create_tables, validate, write_source
+from .relations import RELATIONS, create_tables, validate as validate_relations, write_source
 
 
 CONFIG = {
@@ -11,7 +12,7 @@ CONFIG = {
     "description": "从整月维护卷择单归档，把关联琴体、维修工单和测记复原到隔离表，再用证据确认缺卷或传输损伤。",
     "direction": "逻辑备份与选择性恢复",
     "mechanism": "PostgreSQL 原生 COPY、外键依赖闭包和逐段 SHA-256 字节核验。",
-    "modules": ["维修库卷宗", "复原范围", "归档演练", "复原证明"],
+    "modules": ["维修库卷宗", "复原范围", "归档演练", "复原证明", "双副本补片"],
     "unit": "维护卷",
     "max_parameter": 100,
     "default_parameter": 20,
@@ -22,7 +23,32 @@ CONFIG = {
 }
 
 
+def validate(payload):
+    """资料登记校验。
+
+    双副本续办包可以只带 manifest/state/fragments；普通业务 JSON 仍走原有
+    外键闭包校验。
+    """
+    if is_recovery_payload(payload):
+        has_relation_arrays = all(isinstance(payload.get(rel.key), list) for rel in RELATIONS)
+        if not has_relation_arrays:
+            from .custody import normalize_manifest
+
+            manifest = (
+                payload.get("manifest") or payload.get("sealing_credential")
+                or payload.get("credential") or payload.get("credentials")
+            )
+            if manifest is None and isinstance(payload.get("state"), dict):
+                manifest = payload["state"].get("manifest")
+            if manifest is not None:
+                normalize_manifest(manifest)
+            return
+    validate_relations(payload)
+
+
 def run(payload, parameter, db):
+    if is_recovery_payload(payload):
+        return run_recovery(payload, parameter, db)
     validate(payload)
     source = create_tables(db, "source")
     write_source(db, source, payload)
